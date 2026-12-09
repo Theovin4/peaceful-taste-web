@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, useLocation } from "wouter";
@@ -8,21 +8,36 @@ import { CartProvider } from "./contexts/CartContext";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import AnnouncementBar from "./components/AnnouncementBar";
+import { retryChunkImport } from "./lib/chunkRecovery";
 
 import Home from "./pages/Home";
-const Shop = lazy(() => import("./pages/Shop"));
-const Services = lazy(() => import("./pages/Services"));
-const About = lazy(() => import("./pages/About"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Cart = lazy(() => import("./pages/Cart"));
-const PaymentCheckout = lazy(() => import("./pages/PaymentCheckout"));
-const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
-const FlutterwavePaymentStatus = lazy(() => import("./pages/FlutterwavePaymentStatus"));
-const SocialShowcase = lazy(() => import("./pages/SocialShowcase"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+
+function lazyWithRecovery<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(() => retryChunkImport(loader));
+}
+
+const Shop = lazyWithRecovery(() => import("./pages/Shop"));
+const Services = lazyWithRecovery(() => import("./pages/Services"));
+const About = lazyWithRecovery(() => import("./pages/About"));
+const Contact = lazyWithRecovery(() => import("./pages/Contact"));
+const Cart = lazyWithRecovery(() => import("./pages/Cart"));
+const PaymentCheckout = lazyWithRecovery(() => import("./pages/PaymentCheckout"));
+const PaymentSuccess = lazyWithRecovery(() => import("./pages/PaymentSuccess"));
+const FlutterwavePaymentStatus = lazyWithRecovery(() => import("./pages/FlutterwavePaymentStatus"));
+const SocialShowcase = lazyWithRecovery(() => import("./pages/SocialShowcase"));
+const Blog = lazyWithRecovery(() => import("./pages/Blog"));
+const BlogArticle = lazyWithRecovery(() => import("./pages/BlogArticle"));
+const AdminDashboard = lazyWithRecovery(() => import("./pages/AdminDashboard"));
+const PrivacyPolicy = lazyWithRecovery(() => import("./pages/PrivacyPolicy"));
+const TermsOfService = lazyWithRecovery(() => import("./pages/TermsOfService"));
+const CategoryLandingPage = lazyWithRecovery(() => import("./pages/CategoryLandingPage"));
+const ProductLandingPage = lazyWithRecovery(() => import("./pages/ProductLandingPage"));
+const TrustPolicyPage = lazyWithRecovery(() => import("./pages/TrustPolicyPage"));
+const BusinessLandingPage = lazyWithRecovery(() => import("./pages/BusinessLandingPage"));
+const NotFound = lazyWithRecovery(() => import("./pages/NotFound"));
 
 function RouteLoader() {
   return (
@@ -56,9 +71,97 @@ function Router() {
       <Route path={"/payment-success"} component={PaymentSuccess} />
       <Route path={"/payment-status"} component={FlutterwavePaymentStatus} />
       <Route path={"/social"} component={SocialShowcase} />
+      <Route path={"/blog"} component={Blog} />
+      <Route path={"/blog/:slug"}>
+        {(params) => <BlogArticle slug={params.slug} />}
+      </Route>
       <Route path={"/admin"} component={AdminDashboard} />
       <Route path={"/privacy-policy"} component={PrivacyPolicy} />
       <Route path={"/terms-of-service"} component={TermsOfService} />
+      <Route path={"/refund-policy"}>
+        <TrustPolicyPage type="refund" />
+      </Route>
+      <Route path={"/delivery-policy"}>
+        <TrustPolicyPage type="delivery" />
+      </Route>
+      <Route path={"/faq"}>
+        <TrustPolicyPage type="faq" />
+      </Route>
+      <Route path={"/catering"}>
+        <BusinessLandingPage type="catering" />
+      </Route>
+      <Route path={"/corporate-meals"}>
+        <BusinessLandingPage type="corporate" />
+      </Route>
+      <Route path={"/cakes"}>
+        <CategoryLandingPage slug="cakes" />
+      </Route>
+      <Route path={"/drinks"}>
+        <CategoryLandingPage slug="drinks" />
+      </Route>
+      <Route path={"/pastries"}>
+        <CategoryLandingPage slug="pastries" />
+      </Route>
+      <Route path={"/parfait"}>
+        <CategoryLandingPage slug="parfait" />
+      </Route>
+      <Route path={"/yoghurt"}>
+        <CategoryLandingPage slug="yoghurt" />
+      </Route>
+      <Route path={"/soups"}>
+        <CategoryLandingPage slug="soups" />
+      </Route>
+      <Route path={"/rice-meals"}>
+        <CategoryLandingPage slug="rice-meals" />
+      </Route>
+      <Route path={"/spaghetti"}>
+        <CategoryLandingPage slug="spaghetti" />
+      </Route>
+      <Route path={"/pepper-soup"}>
+        <CategoryLandingPage slug="pepper-soup" />
+      </Route>
+      <Route path={"/snacks"}>
+        <CategoryLandingPage slug="snacks" />
+      </Route>
+      <Route path={"/products/cakes"}>
+        <ProductLandingPage slug="cakes" />
+      </Route>
+      <Route path={"/products/fruit-parfait"}>
+        <ProductLandingPage slug="fruit-parfait" />
+      </Route>
+      <Route path={"/products/yoghurt"}>
+        <ProductLandingPage slug="yoghurt" />
+      </Route>
+      <Route path={"/products/tiger-nut-drink"}>
+        <ProductLandingPage slug="tiger-nut-drink" />
+      </Route>
+      <Route path={"/products/zobo"}>
+        <ProductLandingPage slug="zobo" />
+      </Route>
+      <Route path={"/products/pastries"}>
+        <ProductLandingPage slug="pastries" />
+      </Route>
+      <Route path={"/products/puff-puff"}>
+        <ProductLandingPage slug="puff-puff" />
+      </Route>
+      <Route path={"/products/soups"}>
+        <ProductLandingPage slug="soups" />
+      </Route>
+      <Route path={"/products/rice-meals"}>
+        <ProductLandingPage slug="rice-meals" />
+      </Route>
+      <Route path={"/products/spaghetti"}>
+        <ProductLandingPage slug="spaghetti" />
+      </Route>
+      <Route path={"/products/pepper-soup"}>
+        <ProductLandingPage slug="pepper-soup" />
+      </Route>
+      <Route path={"/products/snacks"}>
+        <ProductLandingPage slug="snacks" />
+      </Route>
+      <Route path={"/products/drinks"}>
+        <ProductLandingPage slug="drinks" />
+      </Route>
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -74,61 +177,21 @@ function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [location]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const connection = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
-
-    if (connection?.saveData || connection?.effectiveType?.includes('2g')) {
-      return;
-    }
-
-    const preload = () => {
-      void import("./pages/Shop");
-      void import("./pages/Services");
-      void import("./pages/About");
-      void import("./pages/Contact");
-
-      // Keep background preloading focused on likely next clicks so mobile devices
-      // do less work during first paint.
-      globalThis.setTimeout(() => {
-        void import("./pages/Cart");
-        void import("./pages/PaymentCheckout");
-        void import("./pages/PaymentSuccess");
-        void import("./pages/FlutterwavePaymentStatus");
-        void import("./pages/SocialShowcase");
-        void import("./pages/PrivacyPolicy");
-        void import("./pages/TermsOfService");
-        void import("./pages/AdminDashboard");
-        void import("./pages/NotFound");
-      }, 900);
-    };
-
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(preload, { timeout: 1200 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-
-    const timeoutId = globalThis.setTimeout(preload, 600);
-    return () => globalThis.clearTimeout(timeoutId);
-  }, []);
-
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
         <CartProvider>
           <TooltipProvider>
             <Toaster />
-            <Suspense fallback={<RouteLoader />}>
-              {!isAdminRoute && <Header />}
-              <Router />
-              {!isAdminRoute && <Footer />}
-              {!isAdminRoute && <WhatsAppButton />}
-            </Suspense>
+            {!isAdminRoute && <AnnouncementBar />}
+            <div className={isAdminRoute ? "" : "pt-12 sm:pt-10"}>
+              <Suspense fallback={<RouteLoader />}>
+                {!isAdminRoute && <Header />}
+                <Router />
+                {!isAdminRoute && <Footer />}
+                {!isAdminRoute && <WhatsAppButton />}
+              </Suspense>
+            </div>
           </TooltipProvider>
         </CartProvider>
       </ThemeProvider>

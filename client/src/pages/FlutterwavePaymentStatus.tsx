@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { ArrowLeft, CheckCircle, Loader2, MessageCircle, ReceiptText, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Loader2, MessageCircle, ReceiptText, Sparkles, XCircle } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { trpc } from '@/lib/trpc';
-import { formatNaira } from '@/lib/format';
 import { downloadPdfReceipt, loadLatestReceipt, saveLatestReceipt } from '@/lib/orderReceipt';
 import PageMeta from '@/components/PageMeta';
+import CheckoutProgress from '@/components/CheckoutProgress';
+import BrandedOrderSuccessCard from '@/components/BrandedOrderSuccessCard';
+import { useCart } from '@/contexts/CartContext';
 
 type VerificationState = 'loading' | 'success' | 'failed' | 'cancelled';
 
@@ -21,15 +23,15 @@ const statusCopy: Record<
 > = {
   loading: {
     badge: 'Checking Payment',
-    title: 'We are confirming your Flutterwave payment',
+    title: 'Confirming payment',
     tone: 'border-accent/20 bg-accent/10 text-accent',
-    detail: 'Please keep this page open for a few seconds while we confirm the payment securely on the backend.',
+    detail: 'Please keep this page open while we confirm the transaction securely.',
   },
   success: {
     badge: 'Payment Confirmed',
-    title: 'Your payment is verified successfully',
+    title: 'Payment verified',
     tone: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300',
-    detail: 'Your order has been created and the admin dashboard has been updated automatically.',
+    detail: '',
   },
   failed: {
     badge: 'Verification Needed',
@@ -39,7 +41,7 @@ const statusCopy: Record<
   },
   cancelled: {
     badge: 'Payment Cancelled',
-    title: 'The Flutterwave payment was cancelled',
+    title: 'Payment cancelled',
     tone: 'border-amber-500/20 bg-amber-500/10 text-amber-300',
     detail: 'No order was finalized from this payment attempt. You can safely return to checkout and try again.',
   },
@@ -47,6 +49,7 @@ const statusCopy: Record<
 
 export default function FlutterwavePaymentStatus() {
   const [, setLocation] = useLocation();
+  const { clearCart } = useCart();
   const latestReceipt = useMemo(() => loadLatestReceipt(), []);
   const [state, setState] = useState<VerificationState>('loading');
   const [message, setMessage] = useState('We are verifying your Flutterwave payment securely.');
@@ -100,6 +103,7 @@ export default function FlutterwavePaymentStatus() {
 
         setState('success');
         setMessage(response.message);
+        clearCart();
         if (response.receipt) {
           saveLatestReceipt(response.receipt);
           setReceiptPackage(response.receipt);
@@ -121,27 +125,83 @@ export default function FlutterwavePaymentStatus() {
           'Unable to verify this Flutterwave payment right now. Please wait a moment and refresh once, or contact us on WhatsApp if the debit already happened.';
         setMessage(error instanceof Error ? error.message : fallbackMessage);
       });
-  }, [verifyMutation]);
+  }, [clearCart, verifyMutation]);
 
   const orderNumber = paymentDetails?.orderNumber || latestReceipt?.payload.orderNumber || '';
   const ui = statusCopy[state];
+  const displayMessage =
+    state === 'success'
+      ? 'Thank you. Your payment has been verified and your order is confirmed.'
+      : message;
   const paidAtLabel = paymentDetails?.paidAt
     ? new Date(paymentDetails.paidAt).toLocaleString('en-NG', {
         dateStyle: 'medium',
         timeStyle: 'short',
       })
     : '';
+  const receiptPayload = receiptPackage?.payload || latestReceipt?.payload;
+  const supportUrl = `https://wa.me/2349022621323?text=${encodeURIComponent(
+    `Hi Peaceful Taste, I need help with order ${orderNumber || 'from Flutterwave payment'}.`
+  )}`;
 
   return (
-    <div className="min-h-screen bg-background py-12">
+    <div className="min-h-screen bg-background">
       <PageMeta
         title="Flutterwave Payment Status"
         description="Verify your Flutterwave checkout securely before Peaceful Taste confirms your order."
         path="/payment-status"
         robots="noindex, nofollow"
       />
-      <div className="container max-w-3xl">
-        <Card className="glass-panel border-0 overflow-hidden p-0">
+      <CheckoutProgress currentStep={state === 'success' ? 'confirmation' : 'payment'} />
+      <div className="py-12">
+        <div className={state === 'success' ? 'container max-w-6xl' : 'container max-w-3xl'}>
+          {state === 'success' && paymentDetails ? (
+            <BrandedOrderSuccessCard
+              badge="Payment Verified"
+              title="Your Peaceful Taste order is confirmed"
+              message="Your Flutterwave payment has been verified securely and your order has been created. A customer receipt is ready for your records."
+              orderNumber={paymentDetails.orderNumber}
+              amount={paymentDetails.amount}
+              paymentMethod="Flutterwave Checkout"
+              paymentStatus="Verified"
+              reference={paymentDetails.transactionId}
+              customerName={paymentDetails.customerName}
+              customerEmail={paymentDetails.customerEmail}
+              deliveryLocation={receiptPayload?.deliveryLocation}
+              deliveryAddress={receiptPayload?.deliveryAddress}
+              confirmedAt={paidAtLabel}
+              actions={[
+                ...(receiptPackage
+                  ? [
+                      {
+                        label: 'Download Receipt',
+                        icon: <ReceiptText className="mr-2 h-4 w-4" />,
+                        onClick: () => downloadPdfReceipt(receiptPackage.fileName, receiptPackage.pdfBase64),
+                        variant: 'primary' as const,
+                      },
+                      {
+                        label: 'Send Receipt to WhatsApp',
+                        icon: <MessageCircle className="mr-2 h-4 w-4" />,
+                        href: receiptPackage.businessWhatsAppUrl,
+                        variant: 'whatsapp' as const,
+                      },
+                    ]
+                  : []),
+                {
+                  label: 'Continue Shopping',
+                  onClick: () => setLocation('/shop'),
+                  variant: 'primary' as const,
+                },
+                {
+                  label: 'Contact Support',
+                  icon: <MessageCircle className="mr-2 h-4 w-4" />,
+                  href: supportUrl,
+                  variant: 'outline' as const,
+                },
+              ]}
+            />
+          ) : (
+            <Card className="glass-panel border-0 overflow-hidden p-0">
           <div className="border-b border-border/60 bg-[radial-gradient(circle_at_top,_rgba(180,120,40,0.16),_transparent_52%)] px-8 py-8">
             <div className="mb-6 flex items-start gap-4">
               {state === 'loading' ? (
@@ -162,86 +222,13 @@ export default function FlutterwavePaymentStatus() {
                   {ui.badge}
                 </p>
                 <h1 className="text-4xl font-bold text-foreground">{ui.title}</h1>
-                <p className="mt-3 max-w-2xl text-muted-foreground">{message}</p>
-                <p className="mt-2 text-sm text-muted-foreground/90">{ui.detail}</p>
+                <p className="mt-3 max-w-2xl text-muted-foreground">{displayMessage}</p>
+                {ui.detail && <p className="mt-2 text-sm text-muted-foreground/90">{ui.detail}</p>}
               </div>
             </div>
-
-            {state === 'success' && (
-              <div className="rounded-3xl border border-emerald-500/20 bg-background/70 p-4">
-                <p className="text-sm font-semibold text-foreground">
-                  Payment confirmed and your order has been created successfully.
-                </p>
-              </div>
-            )}
           </div>
 
           <div className="px-8 py-8">
-            {state === 'success' && paymentDetails ? (
-              <>
-                <div className="mb-6 rounded-3xl border border-emerald-500/20 bg-emerald-500/10 p-5">
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-300" />
-                    <div>
-                      <p className="text-sm font-semibold text-emerald-200">
-                        Your Flutterwave payment has been confirmed on the backend.
-                      </p>
-                      <p className="mt-2 text-sm text-emerald-100/90">
-                        We have already updated the order record and admin dashboard. You do not need to upload payment proof again unless support asks for it.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mb-8 grid gap-4 rounded-3xl bg-background/60 p-6 sm:grid-cols-2">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Order Number</p>
-                    <p className="mt-2 font-mono text-lg text-foreground">{paymentDetails.orderNumber}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Transaction ID</p>
-                    <p className="mt-2 font-mono text-lg text-foreground">{paymentDetails.transactionId}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Amount</p>
-                    <p className="mt-2 text-lg font-semibold text-primary">{formatNaira(paymentDetails.amount)}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Customer</p>
-                    <p className="mt-2 text-foreground">{paymentDetails.customerName}</p>
-                    <p className="text-sm text-muted-foreground">{paymentDetails.customerEmail}</p>
-                  </div>
-                  {paidAtLabel && (
-                    <div className="sm:col-span-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Verified At</p>
-                      <p className="mt-2 text-foreground">{paidAtLabel}</p>
-                    </div>
-                  )}
-                </div>
-
-                {receiptPackage && (
-                  <div className="mb-8 grid gap-3 sm:grid-cols-2">
-                    <Button
-                      onClick={() => downloadPdfReceipt(receiptPackage.fileName, receiptPackage.pdfBase64)}
-                      className="btn-primary text-white"
-                    >
-                      <ReceiptText className="mr-2 h-4 w-4" />
-                      Download Customer Receipt
-                    </Button>
-                    <a
-                      href={receiptPackage.businessWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button className="w-full bg-emerald-500 text-white hover:bg-emerald-400">
-                        <MessageCircle className="mr-2 h-4 w-4" />
-                        Send Receipt to WhatsApp
-                      </Button>
-                    </a>
-                  </div>
-                )}
-              </>
-            ) : (
               <div className="mb-8 rounded-3xl border border-border bg-background/60 p-6">
                 <div className="flex items-start gap-3">
                   <Sparkles className="mt-0.5 h-5 w-5 text-accent" />
@@ -263,43 +250,27 @@ export default function FlutterwavePaymentStatus() {
                   </div>
                 </div>
               </div>
-            )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              {state === 'success' ? (
-                <>
-                  <Button onClick={() => setLocation('/shop')} className="btn-primary text-white">
-                    Continue Shopping
-                  </Button>
-                  <Button
-                    onClick={() => setLocation(orderNumber ? `/payment-success?order=${encodeURIComponent(orderNumber)}&method=flutterwave` : '/payment-success')}
-                    variant="outline"
-                    className="border-accent/40 bg-card/30 text-accent hover:bg-accent/10"
-                  >
-                    Optional proof upload
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button onClick={() => setLocation('/checkout')} className="btn-primary text-white">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Return to Checkout
-                  </Button>
-                  <a
-                    href="https://wa.me/2349022621323?text=Hi%20I%20need%20help%20with%20my%20Flutterwave%20payment"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button className="w-full bg-emerald-500 text-white hover:bg-emerald-400">
-                      <MessageCircle className="mr-2 h-4 w-4" />
-                      Contact via WhatsApp
-                    </Button>
-                  </a>
-                </>
-              )}
+              <Button onClick={() => setLocation('/checkout')} className="btn-primary text-white">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Return to Checkout
+              </Button>
+              <a
+                href="https://wa.me/2349022621323?text=Hi%20I%20need%20help%20with%20my%20Flutterwave%20payment"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button className="w-full bg-emerald-500 text-white hover:bg-emerald-400">
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Contact via WhatsApp
+                </Button>
+              </a>
             </div>
           </div>
         </Card>
+          )}
+        </div>
       </div>
     </div>
   );

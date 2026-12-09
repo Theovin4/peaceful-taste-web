@@ -50,7 +50,7 @@ export default function LimitedTimeOffers() {
           <div className="min-w-64 flex-1">
             <div className="mb-3 flex items-center gap-2">
               <Zap className="h-5 w-5 text-red-500" />
-              <span className="text-sm font-bold uppercase tracking-wide text-red-400">Today's Flash Deal</span>
+              <span className="text-sm font-bold uppercase tracking-wide text-red-400">Today's Featured Offer</span>
             </div>
             <div className="relative min-h-[220px] overflow-hidden">
               <div key={activeDeal.id} className="animate-fade-in-up">
@@ -61,14 +61,16 @@ export default function LimitedTimeOffers() {
                   <span className="text-lg font-medium text-muted-foreground line-through">{formatNaira(originalPrice)}</span>
                   <span className="rounded-full bg-red-600 px-3 py-1 text-sm font-bold text-white">Save {discount}%</span>
                 </div>
-                <p className="mb-4 text-muted-foreground">Rotates every 30 seconds and only features your live products.</p>
+                <p className="mb-4 text-muted-foreground">
+                  A current menu pick with clear pricing before delivery fee and tax.
+                </p>
                 <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-red-400">
                   <Clock className="h-4 w-4" />
-                  <span>Offer refreshes automatically throughout the day</span>
+                  <span>Order early for 12 to 24 hour delivery after payment</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Button onClick={() => setLocation('/shop')} className="bg-red-600 font-bold text-white hover:bg-red-700">
-                    Shop Now
+                    View Menu
                   </Button>
                   <div className="flex gap-2">
                     {flashDealProducts.map((product, index) => (

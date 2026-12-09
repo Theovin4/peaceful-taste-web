@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Mail, Phone, MapPin, MessageCircle, Send, Loader2 } from 'lucide-react';
+import { BookOpen, Loader2, Mail, MapPin, MessageCircle, Phone, Send, ShoppingBag, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { trpc } from '@/lib/trpc';
 import PageMeta from '@/components/PageMeta';
+import { Link } from 'wouter';
+import { businessProfile } from '@/lib/seoContent';
 
 const CONTACT_INFO = {
   phone: '+234 902 262 1323',
   whatsapp: '2349022621323',
   email: 'queenofpeace323@gmail.com',
-  address: 'Gasline, Magboro, Lagos-Ibadan Expressway, Lagos State, Nigeria',
+  address: businessProfile.address,
 };
 
 export default function Contact() {
@@ -74,10 +76,10 @@ export default function Contact() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
       <PageMeta
         title="Contact Peaceful Taste"
-        description="Contact Peaceful Taste by WhatsApp, phone, or email for delivery support, quick orders, bulk requests, or catering inquiries."
+        description="Contact Peaceful Taste by WhatsApp, phone, or email for Lagos-to-Mowe delivery, subscription packages, bulk orders, and catering enquiries."
         path="/contact"
       />
       <section className="relative overflow-hidden border-b border-border py-14">
@@ -86,7 +88,7 @@ export default function Contact() {
           <p className="mb-4 inline-flex rounded-full border border-accent/20 bg-accent/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-accent">
             Contact Peaceful Taste
           </p>
-          <h1 className="text-display mb-4 text-foreground">Let’s plan your next order</h1>
+          <h1 className="text-display mb-4 text-foreground">Let&apos;s plan your next order</h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
             Reach out for custom orders, delivery support, quick questions, or event inquiries.
           </p>
@@ -100,7 +102,12 @@ export default function Contact() {
               <Phone className="mb-4 h-8 w-8 text-accent" />
               <h2 className="mb-2 font-semibold text-foreground">Phone</h2>
               <p className="mb-4 text-muted-foreground">{CONTACT_INFO.phone}</p>
-              <a href={`tel:${CONTACT_INFO.phone}`} className="font-semibold text-accent transition-all hover:opacity-80">
+              <a
+                href={`tel:${CONTACT_INFO.phone}`}
+                aria-label={`Call Peaceful Taste on ${CONTACT_INFO.phone}`}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-center text-sm font-bold text-accent transition-all hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
                 Call now
               </a>
             </div>
@@ -110,9 +117,12 @@ export default function Contact() {
               <h2 className="mb-2 font-semibold text-foreground">WhatsApp</h2>
               <p className="mb-4 text-muted-foreground">Fastest response for urgent orders and delivery questions.</p>
               <button
+                type="button"
                 onClick={handleWhatsApp}
-                className="rounded-2xl bg-emerald-500 px-4 py-2 font-semibold text-white transition-all hover:bg-emerald-400"
+                aria-label="Open Peaceful Taste WhatsApp chat"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-center text-sm font-bold text-white transition-all hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp Chat
               </button>
             </div>
@@ -121,7 +131,12 @@ export default function Contact() {
               <Mail className="mb-4 h-8 w-8 text-accent" />
               <h2 className="mb-2 font-semibold text-foreground">Email</h2>
               <p className="mb-4 text-muted-foreground">{CONTACT_INFO.email}</p>
-              <a href={`mailto:${CONTACT_INFO.email}`} className="font-semibold text-accent transition-all hover:opacity-80">
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                aria-label={`Email Peaceful Taste at ${CONTACT_INFO.email}`}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-center text-sm font-bold text-accent transition-all hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
                 Email us
               </a>
             </div>
@@ -134,6 +149,27 @@ export default function Contact() {
                 <h2 className="mb-2 font-semibold text-foreground">Location</h2>
                 <p className="text-muted-foreground">{CONTACT_INFO.address}</p>
               </div>
+            </div>
+          </div>
+
+          <div className="glass-panel mb-16 rounded-3xl p-6">
+            <h2 className="mb-3 text-2xl font-bold text-foreground">Helpful links before contacting us</h2>
+            <p className="mb-5 text-sm leading-7 text-muted-foreground">
+              Browse the current menu, read food and delivery guides, or check the next-day delivery policy before sending your message.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/shop" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-center text-sm font-black text-[#0d1214] shadow-sm transition hover:bg-[#e2bc83] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" style={{ color: '#0d1214' }}>
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Shop Menu
+              </Link>
+              <Link href="/blog" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-accent/40 bg-card/30 px-5 py-3 text-center text-sm font-bold text-accent transition hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                Food Blog
+              </Link>
+              <Link href="/delivery-policy" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-background/50 px-5 py-3 text-center text-sm font-bold text-foreground transition hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <Truck className="h-4 w-4" aria-hidden="true" />
+                Delivery Policy
+              </Link>
             </div>
           </div>
 
@@ -219,9 +255,12 @@ export default function Contact() {
                     For urgent order support or quick replies, WhatsApp is usually the fastest channel.
                   </p>
                   <button
+                    type="button"
                     onClick={handleWhatsApp}
-                    className="w-full rounded-2xl bg-emerald-500 px-4 py-3 font-semibold text-white transition-all hover:bg-emerald-400"
+                    aria-label="Open Peaceful Taste WhatsApp chat"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-center font-bold text-white transition-all hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                   >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     Open WhatsApp
                   </button>
                 </div>
@@ -233,9 +272,12 @@ export default function Contact() {
                   </p>
                   <a
                     href={`mailto:${CONTACT_INFO.email}`}
-                    className="block rounded-2xl bg-accent px-4 py-3 text-center font-semibold text-accent-foreground transition-all hover:opacity-90"
+                    aria-label={`Email Peaceful Taste at ${CONTACT_INFO.email}`}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-center font-black text-[#0d1214] transition-all hover:bg-[#e2bc83] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    style={{ color: '#0d1214' }}
                   >
-                    {CONTACT_INFO.email}
+                    <Mail className="h-4 w-4 flex-none" aria-hidden="true" />
+                    <span className="min-w-0 break-all">{CONTACT_INFO.email}</span>
                   </a>
                 </div>
 
@@ -252,6 +294,6 @@ export default function Contact() {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

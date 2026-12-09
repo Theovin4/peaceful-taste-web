@@ -39,10 +39,13 @@ Important variables:
 
 - `VITE_SITE_URL`: your deployed site URL, for example `https://peacefultaste.vercel.app`
 - `JWT_SECRET`: required for auth/session handling
+- `DATA_ENCRYPTION_KEY`: optional dedicated 32+ character secret for encrypted Cloudinary JSON records; when omitted, `JWT_SECRET` is used safely
 - `DATABASE_URL`: required if you want Drizzle-backed persistence
 - `PAYSTACK_API_KEY`: required if you enable Paystack flows
 - `FLW_PUBLIC_KEY` and `FLW_SECRET_KEY`: required for Flutterwave hosted checkout
 - `BUILT_IN_FORGE_API_URL` and `BUILT_IN_FORGE_API_KEY`: optional, used for owner notifications
+
+Never commit real secret values. Add them privately in **Vercel > Project Settings > Environment Variables** and redeploy. Existing Cloudinary JSON records are read compatibly and migrated to authenticated AES-256-GCM ciphertext on their next read or write.
 
 ## Flutterwave hosted checkout
 

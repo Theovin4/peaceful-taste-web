@@ -48,7 +48,10 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = path.resolve(import.meta.dirname, "../..", "public");
+  const cwdPublicPath = path.resolve(process.cwd(), "public");
+  const sourcePublicPath = path.resolve(import.meta.dirname, "../..", "public");
+  const distPath = fs.existsSync(cwdPublicPath) ? cwdPublicPath : sourcePublicPath;
+
   if (!fs.existsSync(distPath)) {
     console.error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`

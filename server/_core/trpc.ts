@@ -10,17 +10,44 @@ const t = initTRPC.context<TrpcContext>().create({
 export const router = t.router;
 export const publicProcedure = t.procedure;
 
-const requireAdminSession = t.middleware(async opts => {
-  const { ctx, next } = opts;
+function isTrustedAdminMutationOrigin(ctx: TrpcContext) {
+  const origin = ctx.req.headers.origin;
+  const referer = ctx.req.headers.referer;
+  const host = ctx.req.headers.host;
 
-  if (!ctx.isAdminSession) {
+  if (!host || Array.isArray(host)) return false;
+
+  const candidates = [origin, referer].filter((value): value is string => typeof value === "string" && value.length > 0);
+
+  if (candidates.length === 0) {
+    return true;
+  }
+
+  return candidates.every((value) => {
+    try {
+      return new URL(value).host === host;
+    } catch {
+      return false;
+    }
+  });
+}
+
+const requireAdminSession = t.middleware(async opts => {
+  const { ctx, next, type } = opts;
+
+  if (!ctx.isAdminSession || !ctx.adminUser) {
     throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+  }
+
+  if (type === "mutation" && !isTrustedAdminMutationOrigin(ctx)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Invalid admin request origin." });
   }
 
   return next({
     ctx: {
       ...ctx,
-      isAdminSession: true,
+        isAdminSession: true,
+        adminUser: ctx.adminUser,
     },
   });
 });

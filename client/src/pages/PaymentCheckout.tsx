@@ -15,7 +15,7 @@ import {
 import { trpc } from '@/lib/trpc';
 import { useCart, type CartItem } from '@/contexts/CartContext';
 import { toast } from 'sonner';
-import { DELIVERY_LOCATIONS, getDeliveryCost } from '@/lib/delivery';
+import { DELIVERY_LOCATIONS, TAX_RATE, getDeliveryCost } from '@/lib/delivery';
 import CheckoutProgress from '@/components/CheckoutProgress';
 import { formatNaira } from '@/lib/format';
 import { copyTextToClipboard } from '@/lib/orderReceipt';
@@ -27,8 +27,6 @@ const BANK_ACCOUNT = {
   bank: PEACEFUL_TASTE_CONTACT.bankName,
   accountNumber: PEACEFUL_TASTE_CONTACT.accountNumber,
 };
-
-const TAX_RATE = 0.025;
 
 type PendingCheckoutState = {
   checkoutReference: string;
@@ -243,7 +241,7 @@ export default function PaymentCheckout() {
                     <div>
                       <h2 className="text-2xl font-bold text-foreground">Payment Method 1: Flutterwave</h2>
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Secure hosted checkout. We verify the payment on the backend before showing success.
+                        Secure hosted checkout. We verify the payment directly with Flutterwave before showing success.
                       </p>
                     </div>
                   </div>

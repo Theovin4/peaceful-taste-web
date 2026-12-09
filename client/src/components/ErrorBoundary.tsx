@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, ReactNode } from "react";
+import { isChunkLoadError, recoverFromChunkLoadError } from "@/lib/chunkRecovery";
 
 interface Props {
   children: ReactNode;
@@ -21,8 +22,19 @@ class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error: Error) {
+    if (recoverFromChunkLoadError(error)) {
+      return;
+    }
+
+    console.error("[UI Error Boundary]", error);
+  }
+
   render() {
     if (this.state.hasError) {
+      const isChunkError = isChunkLoadError(this.state.error);
+      const canShowDetails = import.meta.env.DEV && this.state.error?.stack;
+
       return (
         <div className="flex items-center justify-center min-h-screen p-8 bg-background">
           <div className="flex flex-col items-center w-full max-w-2xl p-8">
@@ -31,13 +43,22 @@ class ErrorBoundary extends Component<Props, State> {
               className="text-destructive mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
+            <h2 className="mb-4 text-center text-2xl font-bold text-foreground">
+              {isChunkError ? "Refreshing the latest version" : "Something went wrong"}
+            </h2>
+            <p className="mb-6 max-w-md text-center text-muted-foreground">
+              {isChunkError
+                ? "The page is updating to the newest Peaceful Taste version. If it does not refresh automatically, tap reload."
+                : "Please reload the page. If this continues, contact Peaceful Taste support on WhatsApp."}
+            </p>
 
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
-            </div>
+            {canShowDetails && (
+              <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
+                <pre className="text-sm text-muted-foreground whitespace-break-spaces">
+                  {this.state.error?.stack}
+                </pre>
+              </div>
+            )}
 
             <button
               onClick={() => window.location.reload()}

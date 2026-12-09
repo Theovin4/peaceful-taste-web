@@ -163,6 +163,96 @@ function fileToPlainDataUrl(file: File): Promise<string> {
   });
 }
 
+function loadDataUrlImage(dataUrl: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('Failed to load selected image preview'));
+    image.src = dataUrl;
+  });
+}
+
+function cropImageSourceToDataUrl(
+  image: CanvasImageSource,
+  sourceImageWidth: number,
+  sourceImageHeight: number,
+  cropOptions: ImageCropOptions = {},
+  outputType = 'image/jpeg'
+) {
+  const aspectRatio = cropOptions.aspectRatio ?? 1;
+  const targetWidth = 1200;
+  const targetHeight = Math.round(targetWidth / aspectRatio);
+  const zoom = Math.min(Math.max(cropOptions.zoom ?? 1, 1), 2.5);
+  const offsetX = Math.min(Math.max(cropOptions.offsetX ?? 50, 0), 100);
+  const offsetY = Math.min(Math.max(cropOptions.offsetY ?? 50, 0), 100);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+
+  const context = canvas.getContext('2d');
+  if (!context) {
+    throw new Error('Image editor is not available in this browser.');
+  }
+
+  const sourceAspectRatio = sourceImageWidth / sourceImageHeight;
+  const cropAspectRatio = targetWidth / targetHeight;
+  let sourceWidth = sourceImageWidth;
+  let sourceHeight = sourceImageHeight;
+
+  if (sourceAspectRatio > cropAspectRatio) {
+    sourceWidth = sourceImageHeight * cropAspectRatio;
+  } else {
+    sourceHeight = sourceImageWidth / cropAspectRatio;
+  }
+
+  sourceWidth = Math.max(1, sourceWidth / zoom);
+  sourceHeight = Math.max(1, sourceHeight / zoom);
+
+  const maxSourceX = Math.max(0, sourceImageWidth - sourceWidth);
+  const maxSourceY = Math.max(0, sourceImageHeight - sourceHeight);
+  const sourceX = maxSourceX * (offsetX / 100);
+  const sourceY = maxSourceY * (offsetY / 100);
+
+  context.drawImage(
+    image,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    0,
+    0,
+    targetWidth,
+    targetHeight
+  );
+
+  const quality = outputType === 'image/webp' ? 0.82 : 0.8;
+  return canvas.toDataURL(outputType, quality);
+}
+
+export function readFileAsDataUrl(file: File): Promise<string> {
+  return fileToPlainDataUrl(file);
+}
+
+export async function cropImageDataUrl(
+  dataUrl: string,
+  cropOptions?: ImageCropOptions,
+  outputType = 'image/jpeg'
+) {
+  if (typeof window === 'undefined') {
+    return dataUrl;
+  }
+
+  const image = await loadDataUrlImage(dataUrl);
+  return cropImageSourceToDataUrl(
+    image,
+    image.naturalWidth || image.width,
+    image.naturalHeight || image.height,
+    cropOptions,
+    outputType
+  );
+}
+
 export function fileToDataUrl(file: File, cropOptions?: ImageCropOptions): Promise<string> {
   if (!file.type.startsWith('image/')) {
     return fileToPlainDataUrl(file);

@@ -24,7 +24,7 @@ const sections = [
   {
     title: 'Acceptable Use',
     body:
-      'Customers must not use the site for fraudulent payments, false orders, or attempts to interfere with the storefront, admin dashboard, or payment confirmation process.',
+      'Customers must not use the site for fraudulent payments, false orders, or attempts to interfere with the storefront or payment confirmation systems.',
   },
 ];
 

@@ -16,6 +16,27 @@ export interface Product {
   isBestSeller?: boolean;
   isNew?: boolean;
   isActive?: boolean;
+  slug?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  ingredients?: string;
+  deliveryNotes?: string;
+  imageAltText?: string;
+  whatsappCta?: string;
+  relatedProductIds?: string[];
+  stockStatus?: 'in_stock' | 'low_stock' | 'out_of_stock';
+  workflowStatus?: 'draft' | 'pending_review' | 'approved' | 'published' | 'rejected' | 'out_of_stock';
+  submittedBy?: string;
+  approvedBy?: string;
+  rejectedBy?: string;
+  rejectionReason?: string;
+  updatedBy?: string;
+  createdBy?: string;
+  submittedAt?: string;
+  approvedAt?: string;
+  rejectedAt?: string;
+  updatedAt?: string;
+  createdAt?: string;
 }
 
 export const defaultCategories: ProductCategory[] = [
@@ -26,6 +47,7 @@ export const defaultCategories: ProductCategory[] = [
   { id: 'zobo', name: 'Zobo', description: 'Refreshing hibiscus drinks', sortOrder: 5 },
   { id: 'tiger-nut', name: 'Tiger Nut Drink', description: 'Creamy local drink options', sortOrder: 6 },
   { id: 'only-food', name: 'Meals & Soups', description: 'Meals and soup selections', sortOrder: 7 },
+  { id: 'quick-meals', name: 'Quick Meals', description: 'Ready-to-order everyday meals and light food packs', sortOrder: 8 },
 ];
 
 export const defaultProducts: Product[] = [

@@ -51,7 +51,7 @@ export default function PageMeta({
   description,
   path = '/',
   image = DEFAULT_IMAGE,
-  robots = 'index, follow',
+  robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
 }: PageMetaProps) {
   useEffect(() => {
     const canonicalUrl = new URL(path, SITE_URL).toString();

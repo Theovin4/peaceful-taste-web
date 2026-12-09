@@ -147,7 +147,7 @@ export default function Cart() {
                       </div>
                     ) : (
                       <div className="rounded-2xl border border-accent/20 bg-accent/10 p-3 text-sm text-accent">
-                        Add {Math.max(0, 6 - totalQuantity)} more item(s) to unlock a 10% bundle discount.
+                        Add {Math.max(0, 6 - totalQuantity)} more item(s) to qualify for a 10% bundle discount.
                       </div>
                     )}
 

@@ -11,6 +11,80 @@ type CloudinaryUploadResponse = {
   url?: string;
 };
 
+const ENCRYPTED_JSON_PREFIX = 'pt-json-v1';
+
+function getJsonEncryptionSecrets() {
+  const secrets = [process.env.DATA_ENCRYPTION_KEY, process.env.JWT_SECRET]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean);
+
+  if (secrets.length) {
+    return Array.from(new Set(secrets));
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('DATA_ENCRYPTION_KEY or JWT_SECRET is required for private JSON storage.');
+  }
+
+  return ['peaceful-taste-development-only-encryption-key'];
+}
+
+function deriveJsonEncryptionKey(secret: string) {
+  return crypto.createHash('sha256').update(secret).digest();
+}
+
+function encryptJsonPayload(data: unknown) {
+  const [secret] = getJsonEncryptionSecrets();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', deriveJsonEncryptionKey(secret), iv);
+  const plaintext = Buffer.from(JSON.stringify(data, null, 2), 'utf8');
+  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+
+  return Buffer.from(
+    [
+      ENCRYPTED_JSON_PREFIX,
+      iv.toString('base64url'),
+      authTag.toString('base64url'),
+      ciphertext.toString('base64url'),
+    ].join('.'),
+    'utf8'
+  );
+}
+
+function decryptJsonPayload<T>(buffer: Buffer) {
+  const text = buffer.toString('utf8').trim();
+  if (!text.startsWith(`${ENCRYPTED_JSON_PREFIX}.`)) {
+    return { data: JSON.parse(text) as T, legacyPlaintext: true };
+  }
+
+  const [prefix, encodedIv, encodedAuthTag, encodedCiphertext] = text.split('.');
+  if (prefix !== ENCRYPTED_JSON_PREFIX || !encodedIv || !encodedAuthTag || !encodedCiphertext) {
+    throw new Error('Encrypted JSON payload is malformed.');
+  }
+
+  for (const secret of getJsonEncryptionSecrets()) {
+    try {
+      const decipher = crypto.createDecipheriv(
+        'aes-256-gcm',
+        deriveJsonEncryptionKey(secret),
+        Buffer.from(encodedIv, 'base64url')
+      );
+      decipher.setAuthTag(Buffer.from(encodedAuthTag, 'base64url'));
+      const plaintext = Buffer.concat([
+        decipher.update(Buffer.from(encodedCiphertext, 'base64url')),
+        decipher.final(),
+      ]);
+
+      return { data: JSON.parse(plaintext.toString('utf8')) as T, legacyPlaintext: false };
+    } catch {
+      // Try the next configured key so DATA_ENCRYPTION_KEY can be introduced safely.
+    }
+  }
+
+  throw new Error('Encrypted JSON payload could not be authenticated.');
+}
+
 function parseCloudinaryUrl(): Partial<CloudinaryConfig> {
   const cloudinaryUrl = process.env.CLOUDINARY_URL;
   if (!cloudinaryUrl) return {};
@@ -79,13 +153,14 @@ export function cloudinaryStorageEnabled() {
 export async function uploadCloudinaryImageDataUrl(input: {
   imageDataUrl: string;
   imageFileName: string;
+  folder?: string;
 }) {
   const config = getCloudinaryConfig();
   if (!config) return null;
 
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const paramsToSign = {
-    folder: 'peaceful-taste/products',
+    folder: input.folder || 'peaceful-taste/products',
     public_id: safePublicId(input.imageFileName),
     timestamp,
   };
@@ -171,8 +246,8 @@ export async function uploadCloudinaryRawJson(input: {
 }) {
   return uploadCloudinaryRawBuffer({
     publicIdWithExtension: input.publicIdWithExtension,
-    data: Buffer.from(JSON.stringify(input.data, null, 2), 'utf8'),
-    contentType: 'application/json',
+    data: encryptJsonPayload(input.data),
+    contentType: 'application/octet-stream',
   });
 }
 
@@ -195,5 +270,18 @@ export async function downloadCloudinaryRawJson<T>(publicIdWithExtension: string
   const buffer = await downloadCloudinaryRawBuffer(publicIdWithExtension);
   if (!buffer) return null;
 
-  return JSON.parse(buffer.toString('utf8')) as T;
+  const decoded = decryptJsonPayload<T>(buffer);
+
+  if (decoded.legacyPlaintext) {
+    try {
+      await uploadCloudinaryRawJson({
+        publicIdWithExtension,
+        data: decoded.data,
+      });
+    } catch (error) {
+      console.warn('[Cloudinary] Legacy JSON migration failed:', publicIdWithExtension, error);
+    }
+  }
+
+  return decoded.data;
 }

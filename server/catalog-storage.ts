@@ -20,6 +20,7 @@ import {
   uploadCloudinaryImageDataUrl,
   uploadCloudinaryRawJson,
 } from './cloudinary-storage';
+import { DEFAULT_ANNOUNCEMENT_TEXT } from '@shared/siteSettings';
 
 const DATA_DIR = process.env.VERCEL
   ? path.join(os.tmpdir(), 'peaceful-taste-data')
@@ -35,6 +36,7 @@ export interface SiteSettings {
   version: number;
   featuredStoryProductId: string;
   flashDealProductIds: string[];
+  announcementText: string;
 }
 
 export interface ProductCatalog {
@@ -47,6 +49,7 @@ const defaultSettings: SiteSettings = {
   version: CURRENT_CATALOG_VERSION,
   featuredStoryProductId: 'parfait-1',
   flashDealProductIds: ['parfait-1', 'pastries-6', 'zobo-1'],
+  announcementText: DEFAULT_ANNOUNCEMENT_TEXT,
 };
 
 const defaultCatalog: ProductCatalog = {
@@ -126,6 +129,12 @@ function normalizeCatalog(catalog: Partial<ProductCatalog>): ProductCatalog {
         }
       : category
   );
+  const mergedCategoryIds = new Set(mergedCategories.map((category) => category.id));
+  const requiredNewCategories = defaultCategories.filter((category) => category.id === 'quick-meals');
+  const categoriesWithRequiredDefaults = [
+    ...mergedCategories,
+    ...requiredNewCategories.filter((category) => !mergedCategoryIds.has(category.id)),
+  ];
 
   const mergedProducts = incomingProducts.map((product) =>
     productMap.has(product.id)
@@ -144,6 +153,8 @@ function normalizeCatalog(catalog: Partial<ProductCatalog>): ProductCatalog {
       incomingSettings.flashDealProductIds?.length
         ? incomingSettings.flashDealProductIds
         : defaultSettings.flashDealProductIds,
+    announcementText:
+      incomingSettings.announcementText?.trim() || defaultSettings.announcementText,
   };
 
   const safeFeaturedId =
@@ -159,7 +170,7 @@ function normalizeCatalog(catalog: Partial<ProductCatalog>): ProductCatalog {
   });
 
   return {
-    categories: [...mergedCategories].sort((a, b) => a.sortOrder - b.sortOrder),
+    categories: [...categoriesWithRequiredDefaults].sort((a, b) => a.sortOrder - b.sortOrder),
     products: [...mergedProducts],
     settings: {
       ...settings,
@@ -342,6 +353,46 @@ async function resolveProductImage(input: {
   return image;
 }
 
+function trimTo(value: string, maxLength: number) {
+  const clean = value.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLength) return clean;
+  return `${clean.slice(0, maxLength - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+function inferIngredients(name: string, categoryName: string, description: string) {
+  const text = `${name} ${categoryName} ${description}`.toLowerCase();
+  if (text.includes('parfait')) return 'Yoghurt, granola, fresh fruit toppings, cream or honey where selected';
+  if (text.includes('yoghurt') || text.includes('yogurt')) return 'Milk, starter culture, sweetener, flavouring where selected';
+  if (text.includes('zobo')) return 'Hibiscus leaves, ginger, pineapple or spices where selected, sweetener';
+  if (text.includes('tiger')) return 'Tiger nuts, dates, coconut or spices where selected, water';
+  if (text.includes('cake')) return 'Cake sponge, cream or buttercream, sugar, eggs, flour, flavouring';
+  if (text.includes('puff')) return 'Flour, yeast, sugar, nutmeg, oil';
+  if (text.includes('pie') || text.includes('pastr') || text.includes('chin')) return 'Flour, butter or margarine, seasoned filling or spices, sugar where selected';
+  if (text.includes('rice')) return 'Rice, vegetables, seasoning, protein option where selected';
+  if (text.includes('soup')) return 'Fresh vegetables or soup base, seasoning, protein option where selected, palm oil where applicable';
+  return 'Fresh ingredients, Peaceful Taste seasoning, customer-selected options where applicable';
+}
+
+function buildProductDefaults(input: {
+  name: string;
+  categoryName: string;
+  size?: string;
+  description: string;
+}) {
+  const sizeText = input.size?.trim() ? ` ${input.size.trim()}` : '';
+  return {
+    seoTitle: trimTo(`${input.name}${sizeText} | ${input.categoryName} Delivery in Magboro and Lagos`, 150),
+    metaDescription: trimTo(
+      `${input.description} Order ${input.name}${sizeText} from Peaceful Taste with next-day delivery to Magboro, Arepo, Ibafo, Mowe and Lagos.`,
+      155
+    ),
+    ingredients: inferIngredients(input.name, input.categoryName, input.description),
+    deliveryNotes:
+      'Next-day delivery only. Order before 6:00 PM where possible. Keep chilled products refrigerated after delivery and provide a complete address with landmark.',
+    imageAltText: trimTo(`${input.name}${sizeText} by Peaceful Taste for Nigerian food delivery`, 150),
+  };
+}
+
 export async function createProduct(input: {
   name: string;
   categoryId: string;
@@ -354,6 +405,18 @@ export async function createProduct(input: {
   isBestSeller?: boolean;
   isNew?: boolean;
   isActive?: boolean;
+  slug?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  ingredients?: string;
+  deliveryNotes?: string;
+  imageAltText?: string;
+  whatsappCta?: string;
+  relatedProductIds?: string[];
+  stockStatus?: Product['stockStatus'];
+  workflowStatus?: Product['workflowStatus'];
+  createdBy?: string;
+  submittedBy?: string;
 }) {
   const catalog = await getCatalogWithRetry((currentCatalog) =>
     currentCatalog.categories.some((category) => category.id === input.categoryId)
@@ -363,6 +426,13 @@ export async function createProduct(input: {
   if (!catalog.categories.some((category) => category.id === input.categoryId)) {
     throw new Error('Category not found.');
   }
+  const categoryName = catalog.categories.find((category) => category.id === input.categoryId)?.name || 'fresh Nigerian food';
+  const defaults = buildProductDefaults({
+    name: input.name,
+    categoryName,
+    size: input.size,
+    description: input.description,
+  });
 
   const baseId = input.name
     .toLowerCase()
@@ -387,6 +457,20 @@ export async function createProduct(input: {
     isBestSeller: Boolean(input.isBestSeller),
     isNew: Boolean(input.isNew),
     isActive: input.isActive ?? true,
+    slug: input.slug?.trim() || id,
+    seoTitle: input.seoTitle?.trim() || defaults.seoTitle,
+    metaDescription: input.metaDescription?.trim() || defaults.metaDescription,
+    ingredients: input.ingredients?.trim() || defaults.ingredients,
+    deliveryNotes: input.deliveryNotes?.trim() || defaults.deliveryNotes,
+    imageAltText: input.imageAltText?.trim() || defaults.imageAltText,
+    whatsappCta: input.whatsappCta?.trim() || undefined,
+    relatedProductIds: input.relatedProductIds ?? [],
+    stockStatus: input.stockStatus ?? 'in_stock',
+    workflowStatus: input.workflowStatus ?? 'published',
+    createdBy: input.createdBy,
+    submittedBy: input.submittedBy,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
 
   const nextCatalog = await writeCatalog({
@@ -411,11 +495,33 @@ export async function updateProduct(input: {
   isBestSeller?: boolean;
   isNew?: boolean;
   isActive?: boolean;
+  slug?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  ingredients?: string;
+  deliveryNotes?: string;
+  imageAltText?: string;
+  whatsappCta?: string;
+  relatedProductIds?: string[];
+  stockStatus?: Product['stockStatus'];
+  workflowStatus?: Product['workflowStatus'];
+  updatedBy?: string;
+  submittedBy?: string;
+  approvedBy?: string;
+  rejectedBy?: string;
+  rejectionReason?: string;
 }) {
   const catalog = await getCatalogWithRetry((currentCatalog) =>
     currentCatalog.products.some((product) => product.id === input.productId)
   );
   const existingProduct = catalog.products.find((product) => product.id === input.productId);
+  const categoryName = catalog.categories.find((category) => category.id === input.categoryId)?.name || 'fresh Nigerian food';
+  const defaults = buildProductDefaults({
+    name: input.name,
+    categoryName,
+    size: input.size,
+    description: input.description,
+  });
   const image = input.clearImage
     ? ''
     : input.imageDataUrl || input.imageUrl?.trim()
@@ -435,6 +541,24 @@ export async function updateProduct(input: {
     isBestSeller: Boolean(input.isBestSeller),
     isNew: Boolean(input.isNew),
     isActive: input.isActive ?? true,
+    slug: input.slug?.trim() || existingProduct?.slug || input.productId,
+    seoTitle: input.seoTitle?.trim() || existingProduct?.seoTitle || defaults.seoTitle,
+    metaDescription: input.metaDescription?.trim() || existingProduct?.metaDescription || defaults.metaDescription,
+    ingredients: input.ingredients?.trim() || existingProduct?.ingredients || defaults.ingredients,
+    deliveryNotes: input.deliveryNotes?.trim() || existingProduct?.deliveryNotes || defaults.deliveryNotes,
+    imageAltText: input.imageAltText?.trim() || existingProduct?.imageAltText || defaults.imageAltText,
+    whatsappCta: input.whatsappCta?.trim() || existingProduct?.whatsappCta,
+    relatedProductIds: input.relatedProductIds ?? existingProduct?.relatedProductIds ?? [],
+    stockStatus: input.stockStatus ?? existingProduct?.stockStatus ?? 'in_stock',
+    workflowStatus: input.workflowStatus ?? existingProduct?.workflowStatus ?? 'published',
+    createdBy: existingProduct?.createdBy,
+    submittedBy: input.submittedBy ?? existingProduct?.submittedBy,
+    approvedBy: input.approvedBy ?? existingProduct?.approvedBy,
+    rejectedBy: input.rejectedBy ?? existingProduct?.rejectedBy,
+    rejectionReason: input.rejectionReason ?? existingProduct?.rejectionReason,
+    createdAt: existingProduct?.createdAt ?? new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    updatedBy: input.updatedBy,
   };
 
   const nextCatalog = await writeCatalog({
@@ -471,6 +595,7 @@ export async function deleteProduct(productId: string) {
 export async function updateSiteSettings(input: {
   featuredStoryProductId: string;
   flashDealProductIds: string[];
+  announcementText: string;
 }) {
   const requiredProductIds = [input.featuredStoryProductId, ...input.flashDealProductIds];
   const catalog = await getCatalogWithRetry((currentCatalog) =>
@@ -493,6 +618,7 @@ export async function updateSiteSettings(input: {
       ...catalog.settings,
       featuredStoryProductId: input.featuredStoryProductId,
       flashDealProductIds: input.flashDealProductIds,
+      announcementText: input.announcementText.trim(),
     },
   });
 
@@ -531,4 +657,39 @@ export async function clearProductImage(productId: string) {
   });
 
   return nextCatalog;
+}
+
+export async function updateProductWorkflow(input: {
+  productId: string;
+  workflowStatus: Product['workflowStatus'];
+  isActive?: boolean;
+  approvedBy?: string;
+  rejectedBy?: string;
+  rejectionReason?: string;
+}) {
+  const catalog = await getCatalogWithRetry((currentCatalog) =>
+    currentCatalog.products.some((product) => product.id === input.productId)
+  );
+
+  const timestamp = new Date().toISOString();
+  const nextCatalog = await writeCatalog({
+    ...catalog,
+    products: catalog.products.map((product) =>
+      product.id === input.productId
+        ? {
+            ...product,
+            workflowStatus: input.workflowStatus,
+            isActive: input.isActive ?? product.isActive,
+            approvedBy: input.approvedBy ?? product.approvedBy,
+            approvedAt: input.approvedBy ? timestamp : product.approvedAt,
+            rejectedBy: input.rejectedBy ?? product.rejectedBy,
+            rejectedAt: input.rejectedBy ? timestamp : product.rejectedAt,
+            rejectionReason: input.rejectionReason ?? product.rejectionReason,
+            updatedAt: timestamp,
+          }
+        : product
+    ),
+  });
+
+  return nextCatalog.products.find((product) => product.id === input.productId);
 }

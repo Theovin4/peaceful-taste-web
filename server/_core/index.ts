@@ -1,11 +1,13 @@
 import "dotenv/config";
 import express from "express";
+import { mountPeacefulGatewayReceiver } from '../gateway-express-route';
 import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+import { readAdminSessionFromRequest } from "./adminSession";
 import { serveStatic, setupVite } from "./vite";
 import {
   initializeAllWorkbooks,
@@ -13,6 +15,7 @@ import {
   prepareOrdersWorkbookDownload,
 } from "../excel-storage";
 import fs from "node:fs";
+import { applySecurityHeaders } from "./securityHeaders";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -36,12 +39,22 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.disable("x-powered-by");
+  mountPeacefulGatewayReceiver(app);
+  app.use(express.json({ limit: "12mb" }));
+  app.use(express.urlencoded({ limit: "12mb", extended: true }));
+  app.use((_req, res, next) => {
+    applySecurityHeaders(res);
+    next();
+  });
   await initializeAllWorkbooks();
 
-  app.get("/api/admin/export/orders", async (_req, res) => {
+  app.get("/api/admin/export/orders", async (req, res) => {
+    if (!readAdminSessionFromRequest(req)) {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+
     const ordersFile = await prepareOrdersWorkbookDownload();
 
     if (!fs.existsSync(ordersFile)) {
@@ -52,7 +65,12 @@ async function startServer() {
     res.download(ordersFile, "peaceful-taste-orders.xlsx");
   });
 
-  app.get("/api/admin/export/inquiries", async (_req, res) => {
+  app.get("/api/admin/export/inquiries", async (req, res) => {
+    if (!readAdminSessionFromRequest(req)) {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+
     const inquiriesFile = await prepareInquiriesWorkbookDownload();
 
     if (!fs.existsSync(inquiriesFile)) {

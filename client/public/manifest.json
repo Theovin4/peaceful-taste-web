@@ -1,7 +1,7 @@
 {
   "name": "Peaceful Taste - Fresh Nigerian Treats",
   "short_name": "Peaceful Taste",
-  "description": "Order handcrafted parfaits, pastries, chin-chin, and puff-puff online with same-day delivery in Lagos and surrounding areas.",
+  "description": "Order handcrafted Nigerian food, parfaits, drinks, pastries, and desserts online with 12 to 24 hour delivery planning in Lagos and surrounding areas.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,16 +10,22 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663417086272/fTUGaCUm9YQhQkvWWi8FLU/peaceful_taste_logo_new_b80be0b3.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663417086272/fTUGaCUm9YQhQkvWWi8FLU/peaceful_taste_logo_new_b80be0b3.png",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "categories": ["food", "shopping"],

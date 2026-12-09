@@ -9,12 +9,12 @@ const sections = [
   {
     title: 'How We Use Your Information',
     body:
-      'We use your information to process orders, prepare receipts, confirm payments, arrange delivery, respond to enquiries, and improve the storefront and admin workflow. We do not sell your personal information.',
+      'We use your information to process orders, prepare receipts, confirm payments, arrange delivery, respond to enquiries, and improve our customer service. We do not sell your personal information.',
   },
   {
     title: 'Cookies and Similar Storage',
     body:
-      'This website uses essential browser storage and cookies to keep the storefront working properly. That includes remembering cart activity, session state, and basic interface preferences. These are used to support checkout, admin access, and a smoother customer experience.',
+      'This website uses essential browser storage and cookies to keep the storefront working properly. That includes remembering cart activity, checkout state, and basic interface preferences so customers can complete orders smoothly.',
   },
   {
     title: 'Sharing and Security',

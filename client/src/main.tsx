@@ -7,8 +7,24 @@ import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
 import "./index.css";
+import { recoverFromChunkLoadError } from "./lib/chunkRecovery";
 
 const queryClient = new QueryClient();
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    event.preventDefault();
+    const preloadEvent = event as Event & { detail?: unknown; payload?: unknown };
+    const payload = preloadEvent.payload ?? preloadEvent.detail ?? event;
+    recoverFromChunkLoadError(payload);
+  });
+
+  window.addEventListener("unhandledrejection", (event) => {
+    if (recoverFromChunkLoadError(event.reason)) {
+      event.preventDefault();
+    }
+  });
+}
 
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;

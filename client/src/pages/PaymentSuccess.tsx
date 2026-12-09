@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CheckCircle, Copy, Download, Loader2, Mail, MessageCircle, ReceiptText, ShieldCheck, Sparkles, Upload } from 'lucide-react';
+import { Copy, Download, Loader2, Mail, MessageCircle, ReceiptText, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import { toast } from 'sonner';
 import {
@@ -15,9 +15,13 @@ import {
   saveLatestReceipt,
 } from '@/lib/orderReceipt';
 import PageMeta from '@/components/PageMeta';
+import CheckoutProgress from '@/components/CheckoutProgress';
+import BrandedOrderSuccessCard from '@/components/BrandedOrderSuccessCard';
+import { useCart } from '@/contexts/CartContext';
 
 export default function PaymentSuccess() {
   const [, setLocation] = useLocation();
+  const { clearCart } = useCart();
   const latestReceipt = useMemo(() => loadLatestReceipt(), []);
   const [orderNumber, setOrderNumber] = useState('');
   const [checkoutReference, setCheckoutReference] = useState('');
@@ -99,9 +103,10 @@ export default function PaymentSuccess() {
       }
 
       setUploadSuccess(true);
+      clearCart();
       toast.success(
         response.orderNumber
-          ? `Payment proof uploaded. Your real order number is ${response.orderNumber}.`
+          ? `Order created successfully. Your order number is ${response.orderNumber}.`
           : 'Receipt uploaded successfully. We will verify and process your payment soon.'
       );
     } catch (error) {
@@ -121,55 +126,79 @@ export default function PaymentSuccess() {
   };
 
   if (uploadSuccess) {
+    const payload = createdReceipt?.payload;
+    const confirmedAt = payload?.createdAt
+      ? new Date(payload.createdAt).toLocaleString('en-NG', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })
+      : undefined;
+    const supportUrl = `https://wa.me/2349022621323?text=${encodeURIComponent(
+      `Hi Peaceful Taste, I need help with order ${orderNumber || checkoutReference || 'from bank transfer payment'}.`
+    )}`;
+
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background py-12">
+      <div className="min-h-screen bg-background">
         <PageMeta
-          title="Payment Submitted"
-          description="Your Peaceful Taste payment proof has been uploaded successfully."
+          title="Order Created Successfully"
+          description="Your Peaceful Taste order has been created and your payment proof has been submitted."
           path="/payment-success"
           robots="noindex, nofollow"
         />
-        <div className="container max-w-2xl">
-          <Card className="glass-panel border-0 p-8 text-center">
-            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-emerald-400" />
-            <h1 className="mb-2 text-3xl font-bold text-foreground">
-              {orderNumber ? 'Order created successfully' : 'Receipt uploaded'}
-            </h1>
-            <p className="mb-6 text-muted-foreground">
-              {orderNumber
-                ? `Your payment step is complete and your real order number is ${orderNumber}.`
-                : 'Thank you for your payment. We have received your proof and will verify it shortly.'}
-            </p>
-
-            {orderNumber && (
-              <div className="mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-                <p className="text-sm text-emerald-300">
-                  Order Number: <span className="font-mono font-bold">{orderNumber}</span>
-                </p>
-              </div>
-            )}
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {createdReceipt && (
-                <>
-                  <Button onClick={() => downloadPdfReceipt(createdReceipt.fileName, createdReceipt.pdfBase64)} className="btn-primary text-white">
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Receipt
-                  </Button>
-                  <a href={createdReceipt.businessWhatsAppUrl} target="_blank" rel="noopener noreferrer">
-                    <Button className="w-full bg-emerald-500 text-white hover:bg-emerald-400">
-                      <MessageCircle className="mr-2 h-4 w-4" />
-                      Send Copy to WhatsApp
-                    </Button>
-                  </a>
-                </>
-              )}
-            </div>
-
-            <Button onClick={() => setLocation('/shop')} className="mt-6 btn-primary w-full text-white">
-              Continue Shopping
-            </Button>
-          </Card>
+        <CheckoutProgress currentStep="confirmation" />
+        <div className="py-12">
+          <div className="container max-w-6xl">
+            <BrandedOrderSuccessCard
+              badge="Order Created"
+              title="Your Peaceful Taste order has been created"
+              message="Your transfer proof has been received. Keep your order number handy while we match the payment and continue delivery preparation."
+              orderNumber={orderNumber}
+              amount={payload?.totalAmount}
+              paymentMethod="Direct Bank Transfer"
+              paymentStatus="Proof submitted"
+              reference={checkoutReference || orderNumber}
+              customerName={payload?.customerName}
+              customerEmail={payload?.customerEmail}
+              deliveryLocation={payload?.deliveryLocation}
+              deliveryAddress={payload?.deliveryAddress}
+              confirmedAt={confirmedAt}
+              actions={[
+                ...(createdReceipt
+                  ? [
+                      {
+                        label: 'Download Receipt',
+                        icon: <Download className="mr-2 h-4 w-4" />,
+                        onClick: () => downloadPdfReceipt(createdReceipt.fileName, createdReceipt.pdfBase64),
+                        variant: 'primary' as const,
+                      },
+                      {
+                        label: 'Send Copy to WhatsApp',
+                        icon: <MessageCircle className="mr-2 h-4 w-4" />,
+                        href: createdReceipt.businessWhatsAppUrl,
+                        variant: 'whatsapp' as const,
+                      },
+                      {
+                        label: 'Send Copy to Email',
+                        icon: <Mail className="mr-2 h-4 w-4" />,
+                        href: createdReceipt.businessEmailUrl,
+                        variant: 'outline' as const,
+                      },
+                    ]
+                  : []),
+                {
+                  label: 'Continue Shopping',
+                  onClick: () => setLocation('/shop'),
+                  variant: 'primary' as const,
+                },
+                {
+                  label: 'Contact Support',
+                  icon: <MessageCircle className="mr-2 h-4 w-4" />,
+                  href: supportUrl,
+                  variant: 'outline' as const,
+                },
+              ]}
+            />
+          </div>
         </div>
       </div>
     );
@@ -203,7 +232,7 @@ export default function PaymentSuccess() {
                   <div>
                     <p className="font-semibold text-foreground">Your final order number appears after proof upload</p>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Once this payment step is submitted successfully, the site creates your real order number and updates the admin dashboard automatically.
+                      Once this payment step is submitted successfully, the site creates your confirmed order number and securely records your order.
                     </p>
                   </div>
                 </div>

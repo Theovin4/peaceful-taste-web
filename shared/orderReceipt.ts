@@ -6,7 +6,7 @@ export const PEACEFUL_TASTE_CONTACT = {
   accountName: "ELYSIUM ENT (PEACEFUL TASTE)",
   accountNumber: "1105925610",
   siteUrl: "https://peacefultaste.vercel.app",
-  address: "Lagos-Ibadan Expressway, Nigeria",
+  address: "Gasline, Magboro, Lagos-Ibadan Expressway, Ogun State, Nigeria",
   instagram: "@peacefultaste",
   facebook: "peacefultaste",
   tiktok: "@peacefultaste_",

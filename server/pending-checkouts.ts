@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -102,7 +103,7 @@ async function writePendingRecord(record: PendingCheckoutRecord) {
 }
 
 export function createCheckoutReference() {
-  return `CHK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  return `CHK-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
 export async function createPendingCheckout(

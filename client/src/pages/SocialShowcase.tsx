@@ -95,7 +95,7 @@ export default function SocialShowcase() {
                 </div>
                 <div className="p-4">
                   <p className="mb-2 text-sm font-semibold text-foreground">{product.name}</p>
-                  <p className="mb-4 text-sm text-muted-foreground">Freshly prepared for customers who want premium presentation and reliable delivery.</p>
+                  <p className="mb-4 text-sm text-muted-foreground">Freshly prepared for customers who want neat presentation and reliable delivery.</p>
                   <div className="border-t border-border pt-4 text-sm text-muted-foreground">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">

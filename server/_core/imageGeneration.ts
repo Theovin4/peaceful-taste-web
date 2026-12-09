@@ -6,14 +6,8 @@
  *     prompt: "A serene landscape with mountains"
  *   });
  *
- * For editing:
- *   const { url: imageUrl } = await generateImage({
- *     prompt: "Add a rainbow to this landscape",
- *     originalImages: [{
- *       url: "https://example.com/original.jpg",
- *       mimeType: "image/jpeg"
- *     }]
- *   });
+ * For editing, pass either a trusted HTTPS image URL from the media library
+ * or a base64 image payload with the correct MIME type.
  */
 import { storagePut } from "server/storage";
 import { ENV } from "./env";
@@ -41,7 +35,7 @@ export async function generateImage(
     throw new Error("BUILT_IN_FORGE_API_KEY is not configured");
   }
 
-  // Build the full URL by appending the service path to the base URL
+  // Append the image generation path to the configured Forge service base URL.
   const baseUrl = ENV.forgeApiUrl.endsWith("/")
     ? ENV.forgeApiUrl
     : `${ENV.forgeApiUrl}/`;

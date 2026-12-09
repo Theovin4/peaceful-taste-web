@@ -60,7 +60,7 @@ export default function LoyaltyDashboard() {
       {/* Header */}
       <div>
         <h1 className="text-4xl font-serif text-foreground mb-2">Your Loyalty Account</h1>
-        <p className="text-lg text-muted-foreground">Earn points on every purchase and unlock exclusive rewards</p>
+        <p className="text-lg text-muted-foreground">Earn points on every purchase and use them for customer rewards</p>
       </div>
 
       {/* Main Stats */}
@@ -119,7 +119,7 @@ export default function LoyaltyDashboard() {
           />
         </div>
         <p className="text-sm text-muted-foreground mt-3">
-          Earn {data.nextTierPoints} more points to unlock Gold tier benefits
+          Earn {data.nextTierPoints} more points to reach Gold tier benefits
         </p>
       </div>
 

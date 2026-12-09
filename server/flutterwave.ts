@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import { PEACEFUL_TASTE_CONTACT } from '@shared/orderReceipt';
+import { peacefulTasteSubaccountFields } from './flutterwave-subaccount';
+import { registerPeacefulGatewayIntent } from './flutterwave-gateway';
 
 const FLUTTERWAVE_API_BASE = 'https://api.flutterwave.com/v3';
 const FLUTTERWAVE_REFERENCE_PREFIX = 'ptflw';
@@ -33,6 +35,7 @@ type FlutterwaveVerifiedTransaction = {
     name?: string;
     phone_number?: string;
   };
+  subaccount_id?: string;
 };
 
 function getFlutterwaveSecretKey() {
@@ -90,7 +93,12 @@ export function parseAndValidateFlutterwaveTxRef(txRef: string) {
   }
 
   const expectedSignature = signReference(encoded);
-  if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature))) {
+  const providedSignatureBuffer = Buffer.from(signature);
+  const expectedSignatureBuffer = Buffer.from(expectedSignature);
+  if (
+    providedSignatureBuffer.length !== expectedSignatureBuffer.length ||
+    !crypto.timingSafeEqual(providedSignatureBuffer, expectedSignatureBuffer)
+  ) {
     throw new Error('Flutterwave transaction reference signature mismatch.');
   }
 
@@ -115,17 +123,26 @@ export function getFlutterwaveRedirectBaseUrl(requestOrigin?: string) {
     return configuredSiteUrl.replace(/\/+$/, '');
   }
 
-  if (requestOrigin) {
-    return requestOrigin.replace(/\/+$/, '');
+  if (requestOrigin && process.env.NODE_ENV !== 'production') {
+    try {
+      const parsedOrigin = new URL(requestOrigin);
+      if (parsedOrigin.protocol === 'http:' || parsedOrigin.protocol === 'https:') {
+        return parsedOrigin.origin;
+      }
+    } catch {
+      // Fall back to the trusted production URL below.
+    }
   }
 
   return PEACEFUL_TASTE_CONTACT.siteUrl;
 }
 
 export async function initializeFlutterwaveCheckout(input: FlutterwaveInitializeInput) {
+  const subaccountFields = peacefulTasteSubaccountFields();
   const txRef = createFlutterwaveTxRef({
     checkoutReference: input.checkoutReference,
   });
+  await registerPeacefulGatewayIntent({ checkoutReference: input.checkoutReference, txRef, amount: input.amount });
 
   const redirectBaseUrl = getFlutterwaveRedirectBaseUrl(input.requestOrigin);
 
@@ -139,6 +156,7 @@ export async function initializeFlutterwaveCheckout(input: FlutterwaveInitialize
       tx_ref: txRef,
       amount: Number(input.amount).toFixed(2),
       currency: 'NGN',
+      ...subaccountFields,
       redirect_url: `${redirectBaseUrl}/payment-status`,
       customer: {
         email: input.customerEmail,

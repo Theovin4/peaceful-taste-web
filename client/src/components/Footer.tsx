@@ -1,5 +1,7 @@
 import { Mail, Phone, MapPin, Facebook, Instagram, MessageCircle } from 'lucide-react';
 import { useLocation } from 'wouter';
+import { prefetchRoute } from '@/lib/routePrefetch';
+import { businessProfile } from '@/lib/seoContent';
 
 function TikTokIcon() {
   return (
@@ -22,19 +24,19 @@ export default function Footer() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.26em] text-accent">Peaceful Taste</p>
             <h3 className="mb-4 text-lg font-bold">Order fresh favorites customers come back for.</h3>
             <p className="mb-4 text-sm text-muted-foreground">
-              Fresh parfaits, pastries, drinks, and custom orders prepared with care and delivered across key Lagos routes.
+              Fresh meals, parfaits, pastries and drinks delivered from Lagos to Mowe. Ask us on WhatsApp about subscription packages and delivery to your address.
             </p>
             <div className="flex gap-3">
-              <a href="https://facebook.com/peacefultaste" target="_blank" rel="noopener noreferrer" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://facebook.com/peacefultaste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Facebook" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <Facebook className="h-4 w-4" />
               </a>
-              <a href="https://instagram.com/peacefultaste" target="_blank" rel="noopener noreferrer" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://instagram.com/peacefultaste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Instagram" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <Instagram className="h-4 w-4" />
               </a>
-              <a href="https://tiktok.com/@peacefultaste_" target="_blank" rel="noopener noreferrer" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://tiktok.com/@peacefultaste_" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on TikTok" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <TikTokIcon />
               </a>
-              <a href="https://wa.me/2349022621323" target="_blank" rel="noopener noreferrer" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://wa.me/2349022621323" target="_blank" rel="noopener noreferrer" aria-label="Order from Peaceful Taste on WhatsApp" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <MessageCircle className="h-4 w-4" />
               </a>
             </div>
@@ -48,11 +50,29 @@ export default function Footer() {
                 ['Shop', '/shop'],
                 ['Services', '/services'],
                 ['About', '/about'],
+                ['Blog', '/blog'],
+                ['FAQ', '/faq'],
+                ['Cakes', '/products/cakes'],
+                ['Fruit Parfait', '/products/fruit-parfait'],
+                ['Yoghurt', '/products/yoghurt'],
+                ['Zobo', '/products/zobo'],
+                ['Tiger Nut Drink', '/products/tiger-nut-drink'],
+                ['Pastries', '/products/pastries'],
+                ['Puff Puff', '/products/puff-puff'],
+                ['Soups', '/products/soups'],
+                ['Rice Meals', '/products/rice-meals'],
+                ['Spaghetti', '/products/spaghetti'],
+                ['Pepper Soup', '/products/pepper-soup'],
+                ['Snacks', '/products/snacks'],
+                ['Drinks', '/products/drinks'],
               ].map(([label, href]) => (
                 <li key={href}>
                   <button
                     type="button"
                     onClick={() => setLocation(href)}
+                    onPointerEnter={() => prefetchRoute(href)}
+                    onFocus={() => prefetchRoute(href)}
+                    onTouchStart={() => prefetchRoute(href)}
                     className="text-muted-foreground hover:text-accent"
                     style={transitionStyle}
                   >
@@ -76,7 +96,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2 text-muted-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" />
-                <span>Gasline, Magboro, Lagos-Ibadan Expressway, Lagos State</span>
+                <span>{businessProfile.address}</span>
               </li>
             </ul>
           </div>
@@ -94,13 +114,15 @@ export default function Footer() {
         <div className="mt-12 border-t border-border/60 pt-8">
           <div className="flex flex-col items-center justify-between gap-4 text-sm md:flex-row">
             <p className="text-muted-foreground">&copy; {currentYear} Peaceful Taste. All rights reserved.</p>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap justify-center gap-4 md:justify-end md:gap-6">
               <button type="button" onClick={() => setLocation('/privacy-policy')} className="text-muted-foreground hover:text-accent" style={transitionStyle}>Privacy Policy</button>
               <button type="button" onClick={() => setLocation('/terms-of-service')} className="text-muted-foreground hover:text-accent" style={transitionStyle}>Terms of Service</button>
+              <button type="button" onClick={() => setLocation('/delivery-policy')} className="text-muted-foreground hover:text-accent" style={transitionStyle}>Delivery Policy</button>
+              <button type="button" onClick={() => setLocation('/refund-policy')} className="text-muted-foreground hover:text-accent" style={transitionStyle}>Refund Policy</button>
             </div>
           </div>
           <p className="mt-4 text-center text-xs leading-6 text-muted-foreground md:text-left">
-            By using this website, you agree to our terms and the use of essential cookies or browser storage needed for cart activity, checkout, and admin session handling.
+            By using this website, you agree to our terms and the use of essential cookies or browser storage needed for cart activity and secure checkout.
           </p>
         </div>
       </div>
