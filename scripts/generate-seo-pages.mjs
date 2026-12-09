@@ -109,35 +109,43 @@ async function fetchPublicTrpcQuery(procedure, input = null) {
   url.searchParams.set('input', JSON.stringify({ json: input }));
   const response = await fetch(url, {
     headers: { 'user-agent': 'PeacefulTasteSeoBuilder/1.0' },
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`${procedure} returned HTTP ${response.status}`);
   const payload = await response.json();
   return payload?.result?.data?.json;
 }
 
-async function loadPublishedArticles() {
-  try {
-    const summaries = await fetchPublicTrpcQuery('blog.listPublished');
-    if (!Array.isArray(summaries)) return [];
-
-    const articles = await Promise.all(
-      summaries
-        .filter((article) => /^[a-z0-9-]{1,120}$/.test(String(article?.slug || '')))
-        .slice(0, 100)
-        .map((article) =>
-          fetchPublicTrpcQuery('blog.getPublishedBySlug', { slug: article.slug }).catch((error) => {
-            console.warn(`[SEO] Skipped article ${article.slug}:`, error instanceof Error ? error.message : error);
-            return null;
-          })
-        )
-    );
-
-    return articles.filter(Boolean).map(sanitizePublicArticle);
-  } catch (error) {
-    console.warn('[SEO] Published article prerendering was skipped:', error instanceof Error ? error.message : error);
-    return [];
+async function fetchPublicTrpcQueryWithRetry(procedure, input = null) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      return await fetchPublicTrpcQuery(procedure, input);
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`[SEO] Retrying ${procedure} after attempt ${attempt} failed.`);
+    }
   }
+}
+
+async function loadPublishedArticles() {
+  const summaries = await fetchPublicTrpcQueryWithRetry('blog.listPublished');
+  if (!Array.isArray(summaries)) throw new Error('Published article list is unavailable.');
+
+  const selected = summaries
+    .filter((article) => /^[a-z0-9-]{1,120}$/.test(String(article?.slug || '')))
+    .slice(0, 100);
+  const articles = [];
+  for (let index = 0; index < selected.length; index += 5) {
+    const batch = await Promise.all(
+      selected.slice(index, index + 5).map(async (article) => {
+        const result = await fetchPublicTrpcQueryWithRetry('blog.getPublishedBySlug', { slug: article.slug });
+        if (!result) throw new Error(`Published article ${article.slug} is unavailable.`);
+        return sanitizePublicArticle(result);
+      })
+    );
+    articles.push(...batch);
+  }
+  return articles;
 }
 
 const publishedArticles = await loadPublishedArticles();
@@ -340,10 +348,10 @@ function baseSchemas() {
       name: 'Peaceful Taste',
       url: SITE_URL,
       logo: LOGO_URL,
-      sameAs: ['https://instagram.com/peacefultaste', 'https://facebook.com/peacefultaste', 'https://tiktok.com/@peacefultaste_', 'https://wa.me/2349022621323'],
+      sameAs: ['https://www.instagram.com/_peacefultaste', 'https://www.facebook.com/PeacefulTaste007', 'https://www.tiktok.com/@peaceful.taste', 'https://wa.me/2349022621323'],
     },
     {
-      '@type': 'LocalBusiness',
+      '@type': 'Restaurant',
       name: 'Peaceful Taste',
       image: LOGO_URL,
       url: SITE_URL,
@@ -351,19 +359,15 @@ function baseSchemas() {
       email: 'queenofpeace323@gmail.com',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Gasline, Lagos-Ibadan Expressway',
+        streetAddress: 'Makogi',
         addressLocality: 'Magboro',
         addressRegion: 'Ogun State',
         addressCountry: 'NG',
       },
-      areaServed: ['Lagos State', 'Arepo', 'Magboro', 'Ibafo', 'Mowe', 'Lagos-Ibadan Expressway corridor'],
+      areaServed: ['Lagos', 'Lekki', 'Ifo', 'Ibafo', 'Owode', 'Magboro', 'Mowe and Pakuro', 'Magboro-Akeran', 'Isheri-Olowo-Ira, Shangisha and Magodo'],
       servesCuisine: ['Nigerian', 'Cakes', 'Parfait', 'Yoghurt', 'Pastries', 'Soups', 'Rice meals'],
       priceRange: 'NGN 1200-78000',
-      openingHoursSpecification: [
-        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '20:00' },
-        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '21:00' },
-        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '18:00' },
-      ],
+      openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' },
     },
     {
       '@type': 'WebSite',
@@ -414,7 +418,7 @@ const staticTrustPages = [
     sections: [
       ['Our delivery promise', 'Peaceful Taste operates a next-day delivery model so every order can be prepared fresh, packed properly, and scheduled with care. This applies to parfait cups, bottled yoghurt, zobo, tiger nut drink, pastries, cakes, soups, rice trays, and custom food orders.'],
       ['Order cut-off time', 'Orders should be placed and paid for before 6:00 PM for next-day delivery consideration. Orders placed after 6:00 PM may move to the following delivery day, especially for cakes, bulk orders, cooked meals, soups, party trays, or items that require longer preparation.'],
-      ['Delivery locations we currently support', 'We serve the Lagos-to-Mowe corridor, including Lagos, Arepo, Magboro, Ibafo, and Mowe. Timing and fees depend on the exact address, traffic, rider availability, and order size. If your area is not listed during checkout, contact us on WhatsApp before paying to confirm the arrangement and fee.'],
+      ['Delivery locations we currently support', 'We deliver across Lagos and parts of Ogun, including Lekki, Isheri-Olowo-Ira, Shangisha, Magodo, Ifo, Owode, Magboro, Magboro-Akeran, Ibafo, Mowe and Pakuro. Along the Lagos-Ibadan Expressway route, we also serve Berger, Kara, OPIC, Isheri, Warewa, the Mountain Top University and Prayer City axis, NASFAT Camp, Lotto, Mowe Bus Stop, RCCG Redemption City and Aseese. Timing and fees depend on the exact address, traffic, rider availability and order size. If your area is not listed during checkout, contact us on WhatsApp before paying to confirm the arrangement and fee.'],
       ['Magboro, Ibafo, Mowe, and Lagos delivery fees', 'Delivery fees are calculated during checkout after you select your delivery location. Magboro delivery is charged at NGN 2,500, Ibafo delivery is charged at NGN 3,000, and other available locations are shown before payment is completed.'],
       ['How our delivery process works', 'After checkout, we review the order details, confirm payment, prepare the products, package the items, and schedule dispatch. When the rider is ready, the customer may be contacted using the phone or WhatsApp number provided at checkout.'],
       ['Address information customers must provide', 'Please enter a complete delivery address, nearest landmark, recipient name, phone number, and any helpful instruction that will make the rider locate you quickly. Useful details include estate name, street name, house number, gate colour, nearby bus stop, church, school, filling station, or shop.'],
@@ -436,7 +440,7 @@ const staticTrustPages = [
       ['What is the order cut-off time for next-day delivery?', 'Orders should be placed and paid for before 6:00 PM for next-day delivery consideration. Orders placed after 6:00 PM may be scheduled for the following delivery day, depending on the product and delivery location.'],
       ['Do you offer same-day delivery?', 'Our standard delivery policy is next-day delivery. Same-day requests are not guaranteed and should be discussed through WhatsApp before checkout.'],
       ['What products can I order online?', 'You can order fruit parfait, cake parfait, yoghurt, zobo, tiger nut drink, puff puff, chin-chin, fish pie, meat pie, chicken pie, doughnut, shawarma, cakes, jollof rice, fried rice, coconut rice, egusi soup, ogbono soup, afang soup, okro soup, white soup, pepper soup, and other listed Peaceful Taste products.'],
-      ['Where does Peaceful Taste deliver?', 'We serve Lagos through Arepo, Magboro, and Ibafo to Mowe. If your area is not listed during checkout, contact us on WhatsApp before paying to confirm delivery and the fee.'],
+      ['Where does Peaceful Taste deliver?', 'We deliver across Lagos and parts of Ogun, including Lekki, Ifo, Owode, Magboro, Ibafo, Mowe and nearby expressway communities. See the delivery policy for the full route list. If your area is not listed during checkout, contact us on WhatsApp before paying to confirm delivery and the fee.'],
       ['Do you offer food subscription packages?', 'Yes. Message Peaceful Taste on WhatsApp with your preferred meals, number of people, delivery area, and schedule. We will explain the available subscription packages and confirm a price before you commit.'],
       ['How much is delivery?', 'Delivery fee is added during checkout after you choose your delivery location. Magboro delivery is NGN 2,500, Ibafo delivery is NGN 3,000, and other delivery areas show their own fee before you pay.'],
       ['What payment methods do you accept?', 'Peaceful Taste accepts Flutterwave checkout and direct bank transfer. Flutterwave payments are verified through the payment process, while bank transfers require clear proof of payment.'],

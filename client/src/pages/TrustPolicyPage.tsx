@@ -31,7 +31,7 @@ const policyPages = {
       ],
       [
         'Delivery locations we currently support',
-        'We serve the Lagos-to-Mowe corridor, including Lagos, Arepo, Magboro, Ibafo, and Mowe. Delivery timing and fees depend on the exact address, traffic, rider availability, and order size. If your area is not listed during checkout, contact Peaceful Taste on WhatsApp before paying so we can confirm the delivery arrangement and fee.',
+        'We deliver across Lagos and parts of Ogun, including Lekki, Isheri-Olowo-Ira, Shangisha, Magodo, Ifo, Owode, Magboro, Magboro-Akeran, Ibafo, Mowe and Pakuro. Along the Lagos-Ibadan Expressway route, we also serve Berger, Kara, OPIC, Isheri, Warewa, the Mountain Top University and Prayer City axis, NASFAT Camp, Lotto, Mowe Bus Stop, RCCG Redemption City and Aseese. Delivery timing and fees depend on the exact address, traffic, rider availability and order size. If your area is not listed during checkout, contact Peaceful Taste on WhatsApp before paying so we can confirm the arrangement and fee.',
       ],
       [
         'Magboro, Ibafo, Mowe, and Lagos delivery fees',
@@ -96,7 +96,7 @@ const policyPages = {
       ],
       [
         'Where does Peaceful Taste deliver?',
-        'We serve Lagos through Arepo, Magboro, and Ibafo to Mowe. If your area is not listed during checkout, contact us on WhatsApp before paying so we can confirm delivery and the fee.',
+        'We deliver across Lagos and parts of Ogun, including Lekki, Ifo, Owode, Magboro, Ibafo, Mowe and nearby expressway communities. See the delivery policy for the full route list. If your area is not listed during checkout, contact us on WhatsApp before paying so we can confirm delivery and the fee.',
       ],
       [
         'How much is delivery?',

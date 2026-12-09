@@ -24,9 +24,9 @@ export default function SocialShowcase() {
   const [, setLocation] = useLocation();
   const { products } = useCatalog();
   const socialLinks = [
-    { title: 'Instagram', subtitle: '@peacefultaste', href: 'https://instagram.com/peacefultaste', gradient: 'from-pink-500 to-orange-500', brand: 'instagram' as const },
-    { title: 'Facebook', subtitle: 'Peaceful Taste', href: 'https://facebook.com/peacefultaste', gradient: 'from-blue-500 to-blue-700', brand: 'facebook' as const },
-    { title: 'TikTok', subtitle: '@peacefultaste_', href: 'https://tiktok.com/@peacefultaste_', gradient: 'from-slate-900 to-slate-700', brand: 'tiktok' as const },
+    { title: 'Instagram', subtitle: '@_peacefultaste', href: 'https://www.instagram.com/_peacefultaste', gradient: 'from-pink-500 to-orange-500', brand: 'instagram' as const },
+    { title: 'Facebook', subtitle: 'PeacefulTaste007', href: 'https://www.facebook.com/PeacefulTaste007', gradient: 'from-blue-500 to-blue-700', brand: 'facebook' as const },
+    { title: 'TikTok', subtitle: '@peaceful.taste', href: 'https://www.tiktok.com/@peaceful.taste', gradient: 'from-slate-900 to-slate-700', brand: 'tiktok' as const },
     { title: 'WhatsApp', subtitle: '+234 902 262 1323', href: 'https://wa.me/2349022621323', gradient: 'from-emerald-500 to-green-600', brand: 'whatsapp' as const },
   ];
 

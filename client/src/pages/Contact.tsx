@@ -284,9 +284,8 @@ export default function Contact() {
                 <div className="glass-panel rounded-3xl p-6">
                   <h3 className="mb-3 font-bold text-foreground">Business Hours</h3>
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p><strong>Monday - Friday:</strong> 9:00 AM - 6:00 PM</p>
-                    <p><strong>Saturday:</strong> 10:00 AM - 4:00 PM</p>
-                    <p><strong>Sunday:</strong> Closed</p>
+                    <p>Online orders and enquiries are open 24 hours daily.</p>
+                    <p>All deliveries are scheduled for the next day after payment.</p>
                   </div>
                 </div>
               </div>

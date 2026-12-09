@@ -10,10 +10,10 @@ export const businessProfile = {
   email: 'queenofpeace323@gmail.com',
   website: SITE_URL,
   address: PEACEFUL_TASTE_CONTACT.address,
-  areas: ['Lagos State', 'Arepo', 'Magboro', 'Ibafo', 'Mowe', 'Lagos-Ibadan Expressway corridor'],
-  categories: ['Food delivery', 'Cakes', 'Parfait', 'Yoghurt', 'Nigerian meals', 'Drinks', 'Pastries', 'Catering'],
-  hours: ['Mon - Fri: 8am - 8pm', 'Sat: 9am - 9pm', 'Sun: 10am - 6pm'],
-  socialLinks: ['https://instagram.com/peacefultaste', 'https://facebook.com/peacefultaste', 'https://tiktok.com/@peacefultaste_'],
+  areas: ['Lagos', 'Lekki', 'Ifo', 'Ibafo', 'Owode', 'Magboro', 'Mowe and Pakuro', 'Magboro-Akeran', 'Isheri-Olowo-Ira, Shangisha and Magodo'],
+  categories: ['Restaurant', 'Catering food and drink supplier', 'Food delivery', 'Cakes', 'Parfait', 'Yoghurt', 'Nigerian meals', 'Drinks', 'Pastries'],
+  hours: ['Open 24 hours daily for online orders and enquiries; deliveries are next day'],
+  socialLinks: ['https://www.instagram.com/_peacefultaste', 'https://www.facebook.com/PeacefulTaste007', 'https://www.tiktok.com/@peaceful.taste'],
 };
 
 export const googleReviews = [

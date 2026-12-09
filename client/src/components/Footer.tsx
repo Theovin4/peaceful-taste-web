@@ -27,13 +27,13 @@ export default function Footer() {
               Fresh meals, parfaits, pastries and drinks delivered from Lagos to Mowe. Ask us on WhatsApp about subscription packages and delivery to your address.
             </p>
             <div className="flex gap-3">
-              <a href="https://facebook.com/peacefultaste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Facebook" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://www.facebook.com/PeacefulTaste007" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Facebook" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <Facebook className="h-4 w-4" />
               </a>
-              <a href="https://instagram.com/peacefultaste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Instagram" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://www.instagram.com/_peacefultaste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on Instagram" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <Instagram className="h-4 w-4" />
               </a>
-              <a href="https://tiktok.com/@peacefultaste_" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on TikTok" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
+              <a href="https://www.tiktok.com/@peaceful.taste" target="_blank" rel="noopener noreferrer" aria-label="Visit Peaceful Taste on TikTok" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
                 <TikTokIcon />
               </a>
               <a href="https://wa.me/2349022621323" target="_blank" rel="noopener noreferrer" aria-label="Order from Peaceful Taste on WhatsApp" className="rounded-full border border-border p-2 text-muted-foreground hover:text-accent" style={transitionStyle}>
@@ -104,9 +104,8 @@ export default function Footer() {
           <div>
             <h4 className="mb-4 font-semibold text-foreground">Hours</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><span className="font-medium text-foreground">Mon - Fri:</span> 8am - 8pm</li>
-              <li><span className="font-medium text-foreground">Sat:</span> 9am - 9pm</li>
-              <li><span className="font-medium text-foreground">Sun:</span> 10am - 6pm</li>
+              <li>Online orders and enquiries: 24 hours daily</li>
+              <li>Delivery: next day after payment</li>
             </ul>
           </div>
         </div>

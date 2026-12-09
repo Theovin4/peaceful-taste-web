@@ -6,10 +6,10 @@ export const PEACEFUL_TASTE_CONTACT = {
   accountName: "ELYSIUM ENT (PEACEFUL TASTE)",
   accountNumber: "1105925610",
   siteUrl: "https://peacefultaste.vercel.app",
-  address: "Gasline, Magboro, Lagos-Ibadan Expressway, Ogun State, Nigeria",
-  instagram: "@peacefultaste",
-  facebook: "peacefultaste",
-  tiktok: "@peacefultaste_",
+  address: "Makogi, Magboro, Obafemi Owode, Ogun State, Nigeria",
+  instagram: "@_peacefultaste",
+  facebook: "PeacefulTaste007",
+  tiktok: "@peaceful.taste",
   logoUrl:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663417086272/fTUGaCUm9YQhQkvWWi8FLU/peaceful-taste-logo_09e2b0c8.jpg",
 } as const;

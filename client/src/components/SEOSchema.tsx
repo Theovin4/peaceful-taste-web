@@ -24,9 +24,9 @@ export function OrganizationSchema() {
     "description": "Order premium Nigerian parfaits, drinks, pastries, cakes, soups, and event trays from Peaceful Taste.",
     "sameAs": [
       "https://wa.me/2349022621323",
-      "https://instagram.com/peacefultaste",
-      "https://facebook.com/peacefultaste",
-      "https://tiktok.com/@peacefultaste_"
+      "https://www.instagram.com/_peacefultaste",
+      "https://www.facebook.com/PeacefulTaste007",
+      "https://www.tiktok.com/@peaceful.taste"
     ],
     "contactPoint": {
       "@type": "ContactPoint",
@@ -38,7 +38,7 @@ export function OrganizationSchema() {
     },
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Gasline, Lagos-Ibadan Expressway",
+      "streetAddress": "Makogi",
       "addressLocality": "Magboro",
       "addressRegion": "Ogun State",
       "addressCountry": "NG"
@@ -56,16 +56,16 @@ export function OrganizationSchema() {
 export function LocalBusinessSchema() {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Restaurant",
     "name": "Peaceful Taste",
     "image": LOGO_URL,
-    "description": "Peaceful Taste is a Nigerian food delivery, cakes, parfait, yoghurt, drinks, pastries, Nigerian meals, soups, and catering business serving Magboro, Arepo, Ibafo, Mowe, Lagos-Ibadan Expressway, and selected Lagos routes.",
+    "description": "Peaceful Taste prepares Nigerian meals, soups, cakes, parfait, yoghurt, drinks, pastries and catering orders for next-day delivery across Lagos and Ogun.",
     "url": SITE_URL,
     "telephone": "+234-902-262-1323",
     "email": "queenofpeace323@gmail.com",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Gasline, Lagos-Ibadan Expressway",
+      "streetAddress": "Makogi",
       "addressLocality": "Magboro",
       "addressRegion": "Ogun State",
       "addressCountry": "NG"
@@ -74,11 +74,12 @@ export function LocalBusinessSchema() {
     "servesCuisine": ["Nigerian", "Cakes", "Parfait", "Yoghurt", "Pastries", "Soups", "Rice meals"],
     "knowsAbout": ["Food delivery", "Cakes", "Fruit parfait", "Yoghurt", "Zobo", "Tiger nut drink", "Nigerian meals", "Catering"],
     "priceRange": "NGN 1500-78000",
-    "openingHoursSpecification": [
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "20:00" },
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "21:00" },
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "10:00", "closes": "18:00" }
-    ]
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "00:00",
+      "closes": "23:59"
+    }
   };
 
   return (

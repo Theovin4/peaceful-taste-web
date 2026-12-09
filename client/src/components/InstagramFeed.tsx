@@ -140,12 +140,12 @@ export default function InstagramFeed() {
       {/* Call to Action */}
       <div className="mt-8 text-center">
         <a
-          href="https://instagram.com/peacefultaste"
+          href="https://www.instagram.com/_peacefultaste"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-block px-8 py-3 bg-gradient-to-r from-purple-400 to-pink-600 text-white rounded-lg font-semibold hover:shadow-lg transition-all"
         >
-          Follow @peacefultaste on Instagram
+          Follow @_peacefultaste on Instagram
         </a>
       </div>
     </div>
